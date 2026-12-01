@@ -42,6 +42,7 @@
 #include <matrix/matrix/math.hpp>
 
 #include <mathlib/mathlib.h>
+#include <mathlib/math/filter/AlphaFilter.hpp>
 #include <uORB/topics/rate_ctrl_status.h>
 
 class RateControl
@@ -70,6 +71,19 @@ public:
 	 * @param FF 3D vector of feed forward gains for body x,y,z axis
 	 */
 	void setFeedForwardGain(const matrix::Vector3f &FF) { _gain_ff = FF; };
+
+	/**
+	 * Set D term low pass filter cutoff frequency
+	 * @param cutoff_freq [Hz] cutoff frequency, 0 disables the filter
+	 */
+	void setDTermFilterCutoff(float cutoff_freq) { _d_filter.setCutoffFreq(cutoff_freq); }
+
+	/**
+	 * Set the D term to use the setpoint's derivative
+	 * NB - this gives risk of derivative kick, so should be accompanied by a sensible filter setting
+	 * @param use_setpoint whether to use the setpoint in the D term (default false)
+	 */
+	void setDTermToUseSetpoint(bool use_setpoint) { _d_term_use_setpoint = use_setpoint; }
 
 	/**
 	 * Set saturation status
@@ -123,6 +137,9 @@ public:
 private:
 	void updateIntegral(matrix::Vector3f &rate_error, const float dt);
 
+	// Settings
+	bool _d_term_use_setpoint{false}; ///< whether to use the setpoint in the D term
+
 	// Gains
 	matrix::Vector3f _gain_p; ///< rate control proportional gain for all axes x, y, z
 	matrix::Vector3f _gain_i; ///< rate control integral gain
@@ -130,8 +147,12 @@ private:
 	matrix::Vector3f _lim_int; ///< integrator term maximum absolute value
 	matrix::Vector3f _gain_ff; ///< direct rate to torque feed forward gain only useful for helicopters
 
+	// Filters
+	AlphaFilter<matrix::Vector3f> _d_filter; ///< low pass filter for the D term
+
 	// States
 	matrix::Vector3f _rate_int; ///< integral term of the rate controller
+	matrix::Vector3f _rate_sp_prev; ///< previous rate setpoint, for the D term
 
 	// Feedback from control allocation
 	matrix::Vector<bool, 3> _control_allocator_saturation_negative;
