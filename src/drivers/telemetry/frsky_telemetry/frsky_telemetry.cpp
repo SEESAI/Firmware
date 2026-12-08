@@ -661,23 +661,24 @@ static int frsky_telemetry_thread_main(int argc, char *argv[])
 
 				break;
 
-			case SMARTPORT_SENSOR_ID_SP2UR: {
-					static int elementCount = 0;
-
-					switch (elementCount++ % 2) {
-					case 0:
-						sPort_send_flight_mode(uart);
-						sentPackets++;
-						break;
-
-					default:
-						sPort_send_GPS_info(uart);
-						sentPackets++;
-						break;
-					}
-				}
-
-				break;
+				// SP2UR TEMP1/TEMP2 disabled: kept only for Taranis/Horus, and the fleet is X18-only
+				// case SMARTPORT_SENSOR_ID_SP2UR: {
+				// 		static int elementCount = 0;
+				//
+				// 		switch (elementCount++ % 2) {
+				// 		case 0:
+				// 			sPort_send_flight_mode(uart);
+				// 			sentPackets++;
+				// 			break;
+				//
+				// 		default:
+				// 			sPort_send_GPS_info(uart);
+				// 			sentPackets++;
+				// 			break;
+				// 		}
+				// 	}
+				//
+				// 	break;
 			}
 		}
 
