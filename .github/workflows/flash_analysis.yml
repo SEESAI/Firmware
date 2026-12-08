@@ -68,6 +68,14 @@ jobs:
         if: github.event_name == 'push'
         run: git checkout ${{ github.event.before }}
 
+      - name: Remove mavlink submodule clone
+        # The PR may point mavlink at a different remote (e.g. SEESAI/mavlink) than the base.
+        # Reusing that clone after `git submodule sync` switches its URL makes the recursive fetch
+        # in `make submodulesupdate` chase pymavlink commits that do not exist upstream. Re-clone it.
+        run: |
+          git submodule deinit -f src/modules/mavlink/mavlink || true
+          rm -rf .git/modules/src/modules/mavlink/mavlink
+
       - name: Update submodules
         run: make submodulesupdate
 
