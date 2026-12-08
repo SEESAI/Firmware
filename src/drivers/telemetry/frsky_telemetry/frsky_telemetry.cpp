@@ -471,8 +471,8 @@ static int frsky_telemetry_thread_main(int argc, char *argv[])
 
 			case SMARTPORT_POLL_1:
 
-				/* report BATV at 1Hz */
-				if (now_ms - lastBATV_ms > 1000) {
+				/* report BATV at 5Hz */
+				if (now_ms - lastBATV_ms > 200) {
 					lastBATV_ms = now_ms;
 					/* send battery voltage */
 					sPort_send_BATV(uart);
@@ -517,8 +517,8 @@ static int frsky_telemetry_thread_main(int argc, char *argv[])
 
 			case SMARTPORT_POLL_5:
 
-				/* report fuel at 1Hz */
-				if (now_ms - lastFUEL_ms > 1000) {
+				/* report fuel at 5Hz */
+				if (now_ms - lastFUEL_ms > 200) {
 					lastFUEL_ms = now_ms;
 					/* send fuel */
 					sPort_send_FUEL(uart);
