@@ -186,6 +186,14 @@ Each commit was checked against the `v1.17.0-dev` tip: whether its touched files
 
 > See [TODO in sees_gps_raw.md](./sees_gps_raw.md#todo) for additional work across mavlink, MAVSDK, SeesInterface2 and QGroundControl required to support `SEES_GPS_RAW`. Also needs #46, #50, #69, #94, #96 below for this to work in SI2.
 
+### CAN GPS accuracies (new, not in v1.13)
+
+| Commit | PR | Subject | I/E/R score, Action |
+|---|---|---|---|
+| upstream `63c4f4ac3e` | PX4#26389 | Node sends `eph`/`epv` as variances in `Fix2` (cherry-pick from v1.18) | **IN REVIEW** - H/L/L (#131) |
+
+> See [131_can_gps_accuracy.md](./131_can_gps_accuracy.md). SI2's GPS EKF must be replayed against the new accuracies.
+
 ### Dual-CAN-GPS node-ID ordering / Rover-ID
 
 | Commit | PR | Subject | Note | I/E/R score, Action |
