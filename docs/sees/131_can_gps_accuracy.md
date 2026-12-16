@@ -30,14 +30,19 @@ For example, on Yealm 2 with RTK fixed, `eph` read 0.118 m, which is $\sqrt{0.01
 1. Node sends `eph` and `epv` squared. Cherry-picked from upstream [PX4#26389](https://github.com/PX4/PX4-Autopilot/pull/26389), which is in v1.18.
 2. Node sends speed accuracy squared.
 3. Cube takes the square root of speed accuracy.
-4. Cube takes the square root of course accuracy. When stationary the course is undefined, so it reports $\pi$, meaning any direction.
+4. Cube takes the square root of course accuracy, capped at $\pi$ (any direction). Near or at zero speed the course is undefined, so it reports $\pi$.
 
 ## Notes
 
 The node and Cube must both run this patch. If only one does, speed accuracy is wrong.
 
-EKF2 is unaffected with the default `EKF2_GPS_P_NOISE` and `EKF2_GPS_V_NOISE`, which are larger than these accuracies. It doesn't use course accuracy.
+$\sqrt{\sigma}$ is larger than $\sigma$ below 1 m and smaller above it, so the effect depends on the fix:
 
-SI2 will trust GPS more, so replay flights in SI2 before release.
+- **RTK** ($\sigma$ of a few cm): EKF2 is unaffected, because `EKF2_GPS_P_NOISE` (0.5 m) is larger. SI2 will trust GPS more.
+- **No RTK** ($\sigma$ around 1 m or more): EKF2 fuses GPS with more noise, and `EKF2_REQ_EPH`/`EKF2_REQ_EPV` work at their intended values. Before, they only failed at $\sigma$ above their square (9 m and 25 m for 3 and 5). Expect GPS to be accepted later in poor sky. SI2 will trust GPS less.
+
+Replay flights in SI2 before release.
+
+`Fix2` sends 16-bit floats, so after squaring, speed accuracy can't exceed about 256 m/s. A no-fix value is still rejected.
 
 Steps 2 to 4 are not fixed upstream, so they are worth raising there.
