@@ -117,10 +117,10 @@ public:
 			fix2.covariance.push_back(gps.eph * gps.eph);
 			fix2.covariance.push_back(gps.eph * gps.eph);
 			fix2.covariance.push_back(gps.epv * gps.epv);
-			// velocity variance -- Vxx, Vyy, Vzz
-			fix2.covariance.push_back(gps.s_variance_m_s);
-			fix2.covariance.push_back(gps.s_variance_m_s);
-			fix2.covariance.push_back(gps.s_variance_m_s);
+			// velocity variance -- Vxx, Vyy, Vzz (s_variance_m_s is std dev in m/s, must square for variance)
+			fix2.covariance.push_back(gps.s_variance_m_s * gps.s_variance_m_s);
+			fix2.covariance.push_back(gps.s_variance_m_s * gps.s_variance_m_s);
+			fix2.covariance.push_back(gps.s_variance_m_s * gps.s_variance_m_s);
 
 			uavcan::equipment::gnss::ECEFPositionVelocity ecefpositionvelocity{};
 			ecefpositionvelocity.velocity_xyz[0] = NAN;

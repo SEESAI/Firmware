@@ -443,7 +443,7 @@ void UavcanGnssBridge::process_fixx(const uavcan::ReceivedDataStructure<FixType>
 	}
 
 	if (valid_vel_cov) {
-		sensor_gps.s_variance_m_s = math::max(vel_cov[0], vel_cov[4], vel_cov[8]);
+		sensor_gps.s_variance_m_s = sqrtf(math::max(vel_cov[0], vel_cov[4], vel_cov[8]));
 
 		/* There is a nonlinear relationship between the velocity vector and the heading.
 		 * Use Jacobian to transform velocity covariance to heading covariance
@@ -463,6 +463,8 @@ void UavcanGnssBridge::process_fixx(const uavcan::ReceivedDataStructure<FixType>
 			(vel_e_sq * vel_cov[0] +
 			 -2 * vel_n * vel_e * vel_cov[1] +	// Covariance matrix is symmetric
 			 vel_n_sq * vel_cov[4]) / ((vel_n_sq + vel_e_sq) * (vel_n_sq + vel_e_sq));
+		// Std dev, not variance. Stationary gives 0/0: course is undefined, so any direction (pi).
+		sensor_gps.c_variance_rad = PX4_ISFINITE(sensor_gps.c_variance_rad) ? sqrtf(sensor_gps.c_variance_rad) : M_PI_F;
 
 	} else {
 		sensor_gps.s_variance_m_s = -1.0F;
