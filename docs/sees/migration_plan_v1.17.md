@@ -190,10 +190,9 @@ Each commit was checked against the `v1.17.0-dev` tip: whether its touched files
 
 | Commit | PR | Subject | I/E/R score, Action |
 |---|---|---|---|
-| upstream `63c4f4ac3e` | PX4#26389 | Node sends `eph`/`epv` as variances in `Fix2` (cherry-pick from v1.18) | **IN REVIEW** - H/L/M (#131) |
-| new | — | Node sends speed variance; Cube takes square roots of speed and course accuracy, course $\pi$ when stationary instead of NaN | **IN REVIEW** - H/L/M (#131) |
+| upstream `63c4f4ac3e` | PX4#26389 | Node sends `eph`/`epv` as variances in `Fix2` (cherry-pick from v1.18) | **IN REVIEW** - H/L/L (#131) |
 
-> See [131_can_gps_accuracy.md](./131_can_gps_accuracy.md). The node and Cube must be released together, and SI2's GPS EKF must be replayed against the new accuracies.
+> See [131_can_gps_accuracy.md](./131_can_gps_accuracy.md). SI2's GPS EKF must be replayed against the new accuracies.
 
 ### Dual-CAN-GPS node-ID ordering / Rover-ID
 
