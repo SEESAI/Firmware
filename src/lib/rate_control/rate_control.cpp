@@ -74,8 +74,21 @@ Vector3f RateControl::update(const Vector3f &rate, const Vector3f &rate_sp, cons
 	// angular rates error
 	Vector3f rate_error = rate_sp - rate;
 
+	// angular derivative error
+	Vector3f rate_d_error = -angular_accel;
+
+	// use the setpoint in the D term if set to do so
+	if (_d_term_use_setpoint) {
+		rate_d_error += (rate_sp - _rate_sp_prev) / dt;
+	}
+
+	_rate_sp_prev = rate_sp;
+
+	// filter the D term (if the filter is disabled this returns the same value)
+	rate_d_error = _d_filter.update(rate_d_error, dt);
+
 	// PID control with feed forward
-	const Vector3f torque = _gain_p.emult(rate_error) + _rate_int - _gain_d.emult(angular_accel) + _gain_ff.emult(rate_sp);
+	const Vector3f torque = _gain_p.emult(rate_error) + _rate_int + _gain_d.emult(rate_d_error) + _gain_ff.emult(rate_sp);
 
 	// update integral only if we are not landed
 	if (!landed) {
