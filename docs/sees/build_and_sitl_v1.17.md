@@ -67,8 +67,17 @@ The firmware is written to `build/cubepilot_cubeorange_default/cubepilot_cubeora
 
 ### Flash the CubeOrange
 
+## Using QGroundControl
+
 - Disconnect other flight controllers before flashing.
 - Connect the autopilot to the host over USB.
 - Open QGroundControl's **Vehicle Setup > Firmware**, choose **Advanced settings > Custom firmware file**.
 - Select the `.px4` file generated above.
 - Flash.
+- On reboot `ver all` in mavlink console should confirm the version that is active
+
+## Using the terminal
+
+```bash
+./px_uploader.py cubepilot_cubeorange_default.px4 --port /dev/ttyACM0
+```
